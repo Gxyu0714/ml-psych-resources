@@ -119,23 +119,6 @@ Use the test set once, with the final model. Then report:
   - **Correlated features** can share or swap credit. If two features carry the same information, shuffling one may barely hurt the model, so both can look unimportant (scikit-learn docs; Henninger et al., 2025).
   - Importance from a model that predicts poorly is not meaningful. Check performance first, then interpret.
 
-### Quick glossary (English · 中文)
-
-| Term | 中文 | Term | 中文 |
-| --- | --- | --- | --- |
-| outcome / label | 结局变量 / 标签 | hyperparameter | 超参数 |
-| feature / predictor | 特征 / 预测变量 | cross-validation | 交叉验证 |
-| classification | 分类 | nested CV | 嵌套交叉验证 |
-| regression (task) | 回归（任务） | baseline | 基线 |
-| training set | 训练集 | confusion matrix | 混淆矩阵 |
-| validation set | 验证集 | sensitivity / specificity | 敏感度 / 特异度 |
-| test set | 测试集 | balanced accuracy | 平衡准确率 |
-| overfitting | 过拟合 | AUC | ROC 曲线下面积 |
-| generalization | 泛化 | MAE | 平均绝对误差 |
-| data leakage | 数据泄漏 | permutation importance | 置换重要性 |
-| imputation | 缺失值插补 | SHAP value | SHAP 值 |
-| pipeline | 流水线 | external validation | 外部验证 |
-
 ### Sources for this section
 
 - scikit-learn User Guide: [Cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html), [Common pitfalls (data leakage)](https://scikit-learn.org/stable/common_pitfalls.html), [Permutation feature importance](https://scikit-learn.org/stable/modules/permutation_importance.html), [`r2_score`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html).
