@@ -38,4 +38,116 @@ I am a graduate student, not a machine learning expert. These are the resources 
 - Varoquaux (2018). Cross-validation failure: Small sample sizes lead to large error bars. *NeuroImage, 180*, 68–77.
 - Yarkoni & Westfall (2017). Choosing prediction over explanation in psychology. *Perspectives on Psychological Science, 12*(6), 1100–1122.
 
+## 6. A step-by-step guide to the workflow
+
+This section is a companion to the seven steps in the talk. For each step it explains what the key terms mean, how the numbers are computed, how to read them, and the mistakes to watch for. Sources are listed at the end of the section.
+
+### Step 1 · Define the question
+
+- **Outcome** (also *target*, *label*, or *y*): the variable you want to predict, such as a depression score or whether a student reports self-injury.
+- **Classification vs. regression**: if the outcome is a category (yes/no, diagnosis), the task is *classification*. If it is a number (a symptom score), the task is *regression*. In machine learning, "regression" names the type of outcome, not a specific model.
+- **Features** (also *predictors*, *inputs*, or *X*): the variables used to predict the outcome. They play the role of independent variables.
+- **Prediction vs. explanation**: explanation asks whether and how strongly variables are related (coefficients, p-values, all fitted on the whole sample). Prediction asks how accurately a model's outputs match the outcome for *new* people. One study can do both, but the evidence needed for each is different (Yarkoni & Westfall, 2017).
+- **Watch out**: features may only use information that would really be available at the moment of prediction. A feature measured after the outcome, or one that is a proxy for the outcome, makes the model look better than it can ever be in practice. Kapoor & Narayanan (2023) list this as a type of leakage ("illegitimate features").
+
+### Step 2 · Explore and prepare the data
+
+- **Reliability of the outcome**: measurement error in the outcome caps how well any model can predict it. In classical test theory, the correlation between predictions and an observed outcome cannot exceed the square root of the outcome's reliability.
+- **Class imbalance**: when one group is much smaller (for example, 10% cases and 90% non-cases), a model can reach high accuracy by always predicting the larger group. Note the base rate now; Step 6 shows how to score fairly.
+- **Missing data**: check how much is missing and whether it is missing at random. How you fill it in is decided in Step 4.
+- **Sample size**: small samples give unstable estimates of performance. With about 100 participants, a cross-validated accuracy can easily be off by around ±10 percentage points (Varoquaux, 2018).
+- **Watch out**: decisions made after looking at the whole dataset (including the future test set), such as dropping "outliers" based on the outcome, can leak information.
+
+### Step 3 · Split the data
+
+- **Training set**: the data the model learns from.
+- **Test set** (also *held-out set*): data set aside at the start and used once, at the very end, to estimate how the model performs on new people. A common split is 70–80% training and 20–30% test.
+- **Overfitting**: the model learns noise specific to the training data. Training performance keeps improving while performance on new data gets worse. **Underfitting** is the opposite: the model is too simple to capture the real pattern.
+- **Generalization**: how well a model performs on data it has never seen. This is what a prediction study is trying to estimate.
+- **How to split**:
+  - **Grouped split** (e.g., scikit-learn `GroupKFold`): all data from one participant (or one site, or one family) stay on the same side. Use it whenever a person contributes many trials, sessions or time points.
+  - **Stratified split** (`StratifiedKFold`): keeps the same proportion of each class on both sides. Use it when classes are imbalanced.
+  - **Split by time** (`TimeSeriesSplit`): train on earlier observations and test on later ones. Use it for longitudinal or EMA data when the goal is forecasting.
+- **External validation**: testing on a completely independent dataset (another site, cohort or year). This is the strongest evidence that a model generalizes.
+
+### Step 4 · Preprocess
+
+- **Preprocessing**: anything that changes the data before modeling, such as standardizing (z-scoring) variables, filling in missing values (**imputation**), selecting features, or removing confounds such as age or site.
+- **"Fit" vs. "apply"**: every preprocessing step *learns* something from data. Standardizing learns a mean and SD; mean imputation learns a mean; feature selection learns which features look useful. These must be learned (**fit**) on the training data only, then **applied** unchanged to the test data.
+- **Data leakage**: information that would not be available at prediction time is used when building the model (scikit-learn, *Common pitfalls*). The result is an overly optimistic score. Kapoor & Narayanan (2023) found leakage in at least 294 papers across 17 fields, and described eight types.
+- **Pipeline**: a tool that chains preprocessing and the model so that, inside every training fold, all steps are refit on that fold's training data only. Examples: `Pipeline` in scikit-learn (Python) and `tidymodels` or `mlr3` in R.
+- **Confound removal**: regressing a confound out of the features should also be done inside each fold. Regressing it out of the whole dataset first can bias results (Snoek et al., 2019).
+
+### Step 5 · Train and tune
+
+- **Parameters**: values the model learns from the data, such as regression weights.
+- **Hyperparameters**: settings chosen *before* training that control how the model learns. Examples: the penalty strength in ridge or lasso regression; the number of trees and maximum tree depth in a random forest; the learning rate in XGBoost.
+- **Validation set**: data used to choose hyperparameters or compare models. It is *not* the test set.
+- **k-fold cross-validation (CV)**: the training data are divided into k equal parts (*folds*, usually k = 5 or 10). Each fold takes one turn as validation data while the other k − 1 folds train the model. The k scores are averaged. Every person is used for validation exactly once.
+- **Tuning**: trying many hyperparameter values (grid search or random search) and keeping the one with the best average CV score.
+- **Nested cross-validation**: if there is no separate test set, the score from the tuning loop is optimistic, because it was used to pick the winner (Cawley & Talbot, 2010). Nested CV adds an outer loop: the inner loop tunes, and the outer loop estimates performance on folds that tuning never saw.
+- **Comparing models (benchmarking)**: train several models on the *same* folds. Always include:
+  - a **chance baseline**, a model that ignores the features (it predicts the training mean for regression, or the most common class for classification);
+  - a **simple model**, such as linear or logistic regression.
+  
+  A complex model is worth it only if it clearly beats the simple one. In Kapoor & Narayanan's (2023) case study of civil-war prediction, once leakage was corrected, complex models no longer did substantively better than logistic regression.
+- **Watch out**: the variation of scores across folds underestimates the real uncertainty (Varoquaux, 2018). Small differences between models are often noise.
+
+### Step 6 · Evaluate
+
+Use the test set once, with the final model. Then report:
+
+- **Confusion matrix** (for classification): a 2 × 2 table of true positives (TP), false positives (FP), true negatives (TN) and false negatives (FN).
+  - **Sensitivity** (recall) = TP / (TP + FN): the share of real cases the model finds.
+  - **Specificity** = TN / (TN + FP): the share of non-cases the model correctly rules out.
+  - **Precision** (positive predictive value) = TP / (TP + FP): among people flagged, the share who really are cases. It depends strongly on the base rate.
+- **Accuracy** = (TP + TN) / all. It is misleading with imbalanced classes: with 90 healthy people and 10 patients, always predicting "healthy" gives 90% accuracy.
+- **Balanced accuracy** = (sensitivity + specificity) / 2, the average of the accuracy within each class. In the example above it is 50%, the same as chance.
+- **AUC** (area under the ROC curve): the ROC curve plots sensitivity against 1 − specificity across all decision thresholds. The AUC equals the probability that a randomly chosen case gets a higher predicted score than a randomly chosen non-case. 0.5 = chance, 1 = perfect ranking. AUC does not depend on a single threshold.
+- **Out-of-sample R²** (for continuous outcomes) = 1 − (sum of squared prediction errors) / (sum of squared deviations from the mean). It is the share of variance explained in new data. 1 is perfect, and 0 means no better than predicting the mean. Unlike in-sample R², it **can be negative**, which means worse than predicting the mean. Compute it with this sums-of-squares formula, not by squaring a correlation (Poldrack et al., 2020).
+- **MAE** (mean absolute error): the average size of the errors, in the outcome's own units (for example, "off by 3.2 points on the BDI on average"). **RMSE** is similar but punishes large errors more.
+- **Compare with a baseline**: is the score better than chance? A **permutation test** answers this: shuffle the outcome many times, rerun the whole pipeline, and see how often a shuffled score beats the real one (scikit-learn `permutation_test_score`).
+- **Report uncertainty**: give a confidence interval, not just a point estimate. For example, 35 correct out of 50 (70%) has a 95% CI of about 57–83% (normal approximation; the Wilson interval gives about 56–81%). For AUC or R², bootstrapping the test set is a common choice.
+- **Watch out**: in-sample fit (R² or accuracy on the data used to fit the model) is not evidence for prediction (Poldrack et al., 2020). For reporting, the TRIPOD+AI checklist (Collins et al., 2024) is a good guide.
+
+### Step 7 · Interpret
+
+- **Permutation importance**: shuffle one feature in the test (or validation) data and measure how much the score drops. A large drop means the model relies on that feature. It works for any model, and it depends on which score you use.
+- **SHAP** (SHapley Additive exPlanations; Lundberg & Lee, 2017): based on Shapley values from cooperative game theory. For each person, the prediction is split into a starting value (the average prediction) plus a contribution from each feature, which can push the prediction up or down. Averaging the absolute SHAP values over people gives a global ranking of features.
+- **Watch out**:
+  - These tools describe **the model**, not causes in the world. A top feature is a useful warning sign, not proof of a cause.
+  - **Correlated features** can share or swap credit. If two features carry the same information, shuffling one may barely hurt the model, so both can look unimportant (scikit-learn docs; Henninger et al., 2025).
+  - Importance from a model that predicts poorly is not meaningful. Check performance first, then interpret.
+
+### Quick glossary (English · 中文)
+
+| Term | 中文 | Term | 中文 |
+| --- | --- | --- | --- |
+| outcome / label | 结局变量 / 标签 | hyperparameter | 超参数 |
+| feature / predictor | 特征 / 预测变量 | cross-validation | 交叉验证 |
+| classification | 分类 | nested CV | 嵌套交叉验证 |
+| regression (task) | 回归（任务） | baseline | 基线 |
+| training set | 训练集 | confusion matrix | 混淆矩阵 |
+| validation set | 验证集 | sensitivity / specificity | 敏感度 / 特异度 |
+| test set | 测试集 | balanced accuracy | 平衡准确率 |
+| overfitting | 过拟合 | AUC | ROC 曲线下面积 |
+| generalization | 泛化 | MAE | 平均绝对误差 |
+| data leakage | 数据泄漏 | permutation importance | 置换重要性 |
+| imputation | 缺失值插补 | SHAP value | SHAP 值 |
+| pipeline | 流水线 | external validation | 外部验证 |
+
+### Sources for this section
+
+- scikit-learn User Guide: [Cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html), [Common pitfalls (data leakage)](https://scikit-learn.org/stable/common_pitfalls.html), [Permutation feature importance](https://scikit-learn.org/stable/modules/permutation_importance.html), [`r2_score`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html).
+- Cawley, G. C., & Talbot, N. L. C. (2010). On over-fitting in model selection and subsequent selection bias in performance evaluation. *Journal of Machine Learning Research, 11*, 2079–2107.
+- Collins, G. S., et al. (2024). TRIPOD+AI statement: Updated guidance for reporting clinical prediction models that use regression or machine learning methods. *BMJ, 385*, e078378.
+- Henninger, M., Debelak, R., Rothacher, Y., & Strobl, C. (2025). Interpretable machine learning for psychological research: Opportunities and pitfalls. *Psychological Methods, 30*(2), 271–305.
+- Kapoor, S., & Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. *Patterns, 4*(9), 100804.
+- Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. *Advances in Neural Information Processing Systems 30*.
+- Pargent, F., Schoedel, R., & Stachl, C. (2023). Best practices in supervised machine learning: A tutorial for psychologists. *AMPPS, 6*(3).
+- Poldrack, R. A., Huckins, G., & Varoquaux, G. (2020). Establishment of best practices for evidence for prediction: A review. *JAMA Psychiatry, 77*(5), 534–540.
+- Snoek, L., Miletić, S., & Scholte, H. S. (2019). How to control for confounds in decoding analyses of neuroimaging data. *NeuroImage, 184*, 741–760.
+- Varoquaux, G. (2018). Cross-validation failure: Small sample sizes lead to large error bars. *NeuroImage, 180*, 68–77.
+- Yarkoni, T., & Westfall, J. (2017). Choosing prediction over explanation in psychology. *Perspectives on Psychological Science, 12*(6), 1100–1122.
+
 Questions or suggestions? Open an issue or email me.
