@@ -133,4 +133,30 @@ Use the test set once, with the final model. Then report:
 - Varoquaux, G. (2018). Cross-validation failure: Small sample sizes lead to large error bars. *NeuroImage, 180*, 68–77.
 - Yarkoni, T., & Westfall, J. (2017). Choosing prediction over explanation in psychology. *Perspectives on Psychological Science, 12*(6), 1100–1122.
 
+## 7. More courses and tutorials on GitHub
+
+Free course materials from leading universities and researchers, all with code on GitHub. If you are new to this, a good order is: the Inria scikit-learn MOOC (classic machine learning), then MIT 6.S191 (a short introduction to deep learning), then one of the deep learning books.
+
+**Machine learning foundations**
+
+| Resource | Who | What it covers | Code |
+| --- | --- | --- | --- |
+| Machine learning in Python with scikit-learn (MOOC) | Inria; taught by scikit-learn core developers, including Gaël Varoquaux | Written for beginners without a strong technical background. The predictive modeling pipeline, model selection, hyperparameter tuning, and evaluation. | [GitHub](https://github.com/INRIA/scikit-learn-mooc) · [Course site](https://inria.github.io/scikit-learn-mooc/) |
+| *Machine Learning with PyTorch and Scikit-Learn* (book) | Sebastian Raschka and colleagues | From classic models in scikit-learn to neural networks in PyTorch, with code for every chapter. | [GitHub](https://github.com/rasbt/machine-learning-book) |
+| *Probabilistic Machine Learning* (two books) | Kevin P. Murphy | A thorough, more mathematical treatment of machine learning from a probabilistic point of view, with free drafts and code. Best as a reference. | [GitHub](https://github.com/probml/pml-book) |
+
+**Deep learning**
+
+| Resource | Who | What it covers | Code |
+| --- | --- | --- | --- |
+| MIT 6.S191: Introduction to Deep Learning | MIT (Alexander Amini, Ava Amini) | A short, accessible course: neural networks, sequence models, computer vision, generative models. Lecture videos plus labs that run in Google Colab. | [GitHub](https://github.com/MITDeepLearning/introtodeeplearning) · [Course site](http://introtodeeplearning.com) |
+| CS231n: Deep Learning for Computer Vision | Stanford | Classic course notes on neural networks and convolutional networks, explained step by step. | [GitHub](https://github.com/cs231n/cs231n.github.io) · [Notes](https://cs231n.github.io/) |
+| Deep Learning (DS-GA 1008) | NYU (Yann LeCun, Alfredo Canziani) | Lecture videos, written notes and PyTorch notebooks. More advanced: it assumes an earlier machine learning course. | [GitHub](https://github.com/Atcold/NYU-DLSP21) · [Course site](https://atcold.github.io/NYU-DLSP21/) |
+| UvA Deep Learning Tutorials | University of Amsterdam, MSc AI (Phillip Lippe) | Jupyter notebooks that pair the theory from lectures with working code, in PyTorch and JAX. | [GitHub](https://github.com/phlippe/uvadlc_notebooks) · [Notebooks](https://uvadlc-notebooks.readthedocs.io/) |
+| *Dive into Deep Learning* (book) | Aston Zhang, Zachary Lipton, Mu Li, Alexander Smola | An interactive book written entirely as Jupyter notebooks, combining explanations, math and runnable code. Used as a textbook in many university courses. | [GitHub](https://github.com/d2l-ai/d2l-en) · [Book](https://d2l.ai) |
+| *Understanding Deep Learning* (book) | Simon J. D. Prince (MIT Press, 2023) | A clear, up-to-date textbook with a free PDF and Python notebooks for each chapter. | [GitHub](https://github.com/udlbook/udlbook) · [Book](https://udlbook.github.io/udlbook/) |
+| Neural Networks: Zero to Hero | Andrej Karpathy | Video lectures that build neural networks from scratch in code, up to a small GPT-style language model. | [GitHub](https://github.com/karpathy/nn-zero-to-hero) |
+| Practical Deep Learning for Coders (fastbook) | Jeremy Howard, Sylvain Gugger (fast.ai) | A code-first course and book: train working models first, then learn how they work. | [GitHub](https://github.com/fastai/fastbook) |
+| Neuromatch Academy: Deep Learning | Neuromatch Academy | A free, intensive course with Python notebooks, from the same team as the computational neuroscience course in section 2. | [GitHub](https://github.com/NeuromatchAcademy/course-content-dl) |
+
 Questions or suggestions? Open an issue or email me.
